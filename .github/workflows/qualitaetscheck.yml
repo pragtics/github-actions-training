@@ -1,0 +1,31 @@
+# CI: Jeder Pull Request wird automatisch geprueft, bevor er uebernommen werden darf.
+name: Qualitaetscheck
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v6
+
+      - name: Hat die Seite einen Titel?
+        run: grep -q "<title>" index.html
+
+      - name: Gibt es noch ungeloeste Merge-Konflikte?
+        run: |
+          if grep -nE '^(<<<<<<<|=======|>>>>>>>)' index.html; then
+            echo "Hier stehen noch Konflikt-Markierungen!"
+            exit 1
+          fi
+
+      - name: Steht irgendwo das verbotene Wort "kaputt"?
+        run: |
+          if grep -ni 'kaputt' index.html; then
+            echo "Das Wort 'kaputt' ist auf unserer Seite verboten!"
+            exit 1
+          fi
+          echo "Alles in Ordnung."
